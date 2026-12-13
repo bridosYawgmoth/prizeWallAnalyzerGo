@@ -1,0 +1,39 @@
+# Branch naming
+
+All branches must follow the pattern:
+
+```
+GO-{n}-{short-description}
+```
+
+## Rules
+
+1. `{n}` is our own task counter: the highest `GO-n` used so far, plus one
+2. Short description: lowercase, hyphen-separated, 2-4 words
+3. No spaces, no uppercase, no special characters
+
+## Finding the next number
+
+Check both branches and PRs (merged branches may already be deleted):
+
+```bash
+git fetch origin
+git branch -a --list '*GO-*'
+gh pr list --state all --limit 1000 --json headRefName --jq '.[].headRefName'
+```
+
+If nothing exists yet, start at `GO-1`.
+
+## Examples
+
+- `GO-1-fanfinity-parser`
+- `GO-2-prize-wall-endpoint`
+- `GO-3-hardcoded-prices`
+
+## When creating a branch
+
+Follow the full **new task workflow** in `new-task-workflow.mdc`. Always create the branch from an up-to-date `1-production`:
+
+```bash
+git checkout -b GO-{n}-{description}
+```
