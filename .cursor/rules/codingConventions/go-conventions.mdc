@@ -1,0 +1,47 @@
+---
+description: Idiomatic Go conventions for this project
+globs: **/*.go
+alwaysApply: false
+---
+
+# Go conventions
+
+The user is learning Go and coming from PHP/Symfony. When code you write or review breaks one of these, point it out and explain the Go way briefly.
+
+## Tooling
+- Code must pass `gofmt`, `go vet ./...` and `go test ./...` before committing.
+- Prefer the standard library; add a dependency only when it clearly earns its place.
+
+## Naming
+- Exported names are `Capitalized`, unexported are `lowercase`. There are no `public`/`private` keywords.
+- Use `MixedCaps`, never `snake_case`. Keep acronyms uniform: `ID`, `URL`, `HTTP` (`productID`, `parseURL`).
+- Package names are short, lowercase, one word (`parser`, `pricing`). No `utils`, `helpers`, `common`.
+- Don't stutter: `parser.Parse`, not `parser.ParserParse`. No `Get` prefix on getters: `item.Name()`.
+- No PHP suffixes such as `Dto`, `Interface`, `Service`, `Impl`.
+
+## Errors
+- Return `error` as the last value and check it right away: `if err != nil { return ..., err }`.
+- Add context when passing an error up: `fmt.Errorf("fetching prize wall: %w", err)`.
+- Error strings are lowercase with no trailing punctuation.
+- Don't `panic` for expected failures. Don't silently ignore errors.
+
+## Design
+- Keep interfaces small and define them where they are used, not next to the implementation.
+- Accept interfaces, return concrete types. Don't create an interface until there are two implementations or a test needs one.
+- When a function needs many parameters (Go has no named arguments), pass a struct:
+
+```go
+// ❌ BAD
+NewClient("https://api.example", key, secret, 10*time.Second)
+
+// ✅ GOOD
+NewClient(ClientConfig{BaseURL: "https://api.example", Key: key, Secret: secret, Timeout: 10 * time.Second})
+```
+
+- `context.Context` is the first parameter of anything that does I/O: `func (c *Client) Fetch(ctx context.Context, url string)`.
+- Prefer early returns over nested `if`/`else`.
+
+## Tests
+- Tests live next to the code in `*_test.go` files.
+- Prefer table-driven tests with `t.Run(tc.name, ...)`.
+- Fail messages read `got X, want Y`.

@@ -1,0 +1,20 @@
+# End-of-work rules
+
+## When the user says "open a PR" or "perform the end of workflow steps"
+
+1. Push the current branch to origin
+2. Open a PR targeting `1-production`, titled `GO-{n}: {summary}`
+3. Stop and wait for the user to review
+
+## When the user says "merged"
+
+1. Switch to `1-production` and pull:
+   ```bash
+   git checkout 1-production
+   git pull origin 1-production
+   ```
+2. Stop. **Do not start a new task.**
+
+## Golden rule
+
+Never start a new task or create a branch unless the user explicitly asks for it.
